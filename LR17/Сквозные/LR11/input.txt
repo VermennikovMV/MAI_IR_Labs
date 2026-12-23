@@ -1,0 +1,33 @@
+# Строка DOC задаёт документ. Запись pulse*130 означает 130 повторов слова.
+DOC	Солнечный ветер <A>	star star wind solar wind
+DOC	Космическая плазма	wind solar plasma wind
+DOC	Пульсации	pulse*130 star wind
+DOC	Спектр	star star star star star star star
+
+# VERIFY: команда сверяет все координаты; ожидаемые числа документов и позиций.
+VERIFY	4	148
+# SIZE: ожидаемые размеры построенных файлов plain.bin и vbyte.bin в байтах.
+SIZE	1058	557
+
+# SCAN: группа по частоте терма, число разных термов, число позиций.
+SCAN	all	5	148
+SCAN	rare	3	8
+SCAN	medium	1	10
+SCAN	high	1	130
+
+# FIND: фраза, ожидаемые номера документов через запятую, число вхождений.
+# В ряду из семи star пять троек с перекрытием.
+FIND	star star star	4	5
+FIND	star wind	1,3	2
+FIND	star star	1,4	7
+FIND	wind solar	1,2	2
+FIND	wind star	-	0
+FIND	unknown	-	0
+FIND	pulse star	3	1
+FIND	solar plasma wind	2	1
+
+# Пара для веб-формы: запрос и фрагмент ожидаемого HTML.
+WEB	star wind	Солнечный ветер &lt;A&gt;
+
+# RETRY: имя отсутствующего файла токенов, ожидаемый код ошибки повторной сборки.
+RETRY	missing_tokens.tsv	2

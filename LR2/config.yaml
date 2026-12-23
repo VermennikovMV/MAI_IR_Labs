@@ -1,0 +1,73 @@
+db:
+  uri: "mongodb://127.0.0.1:27121,127.0.0.1:27122,127.0.0.1:27123/?replicaSet=ir_lab2_rs&w=majority"
+  name: ir_aviation
+  documents: documents
+  queue: queue
+
+logic:
+  delay: 0.5
+  timeout: 30
+  max_tries: 3
+  user_agent: "MAI-IR-student-bot/1.0 (educational project)"
+  recrawl_after: 604800
+  recrawl_check: 3600
+  forever: false
+
+sources:
+  - name: wikipedia
+    hosts: [ru.wikipedia.org, ru.m.wikipedia.org]
+    scheme: https
+    mediawiki: true
+    delay: 0.3
+    seeds:
+      - "https://ru.wikipedia.org/wiki/Категория:Авиация"
+    hub:
+      - '^https://ru\.wikipedia\.org/wiki/Категория:'
+    doc:
+      - '^https://ru\.wikipedia\.org/wiki/[^?]+$'
+    exclude:
+      - '/wiki/(Файл|Шаблон|Википедия|Служебная|Портал|Проект|Обсуждение|Участник|Участница|Справка|Модуль|MediaWiki|Инкубатор|Арбитраж|Special|File|Template|Help|User|Wikipedia|Talk)[^/]*:'
+      - '/wiki/Категория:.*(Космонавт|Космическ|Ракетн|Персоналии_по_алфавиту)'
+      - '/wiki/Категория:Википедия'
+      - '/wiki/Категория:[^?]*\?(?!pagefrom=|subcatfrom=)'
+    links_from:
+      hub: "#mw-subcategories, #mw-pages"
+    skip_class: redirect-in-category
+    max_depth: 3
+
+  - name: airwar
+    hosts: [www.airwar.ru, airwar.ru]
+    scheme: http
+    drop_query: true
+    fallback_encoding: cp1251
+    delay: 0.5
+    seeds:
+      - "http://www.airwar.ru/"
+      - "http://www.airwar.ru/main.html"
+      - "http://www.airwar.ru/law1.html"
+      - "http://www.airwar.ru/other1.html"
+      - "http://www.airwar.ru/lanow.html"
+      - "http://www.airwar.ru/fighterww1.html"
+      - "http://www.airwar.ru/lapw.html"
+      - "http://www.airwar.ru/ccraftw1.html"
+      - "http://www.airwar.ru/fighterww2.html"
+      - "http://www.airwar.ru/bomberww1.html"
+      - "http://www.airwar.ru/xplane.html"
+      - "http://www.airwar.ru/flybww1.html"
+      - "http://www.airwar.ru/fighter.html"
+      - "http://www.airwar.ru/bomberww2.html"
+      - "http://www.airwar.ru/other2.html"
+      - "http://www.airwar.ru/other.html"
+      - "http://www.airwar.ru/aweapon.html"
+      - "http://www.airwar.ru/history.html"
+      - "http://www.airwar.ru/locwar.html"
+    hub:
+      - '^http://www\.airwar\.ru/(|index\.html|main\.html|[a-z0-9_]+\.html|enc/[a-z0-9_]+\.html|enc/weapon/[a-z0-9_]+\.html|firm/[a-z0-9_]+\.html|firm/alfavit/[a-z0-9_]+\.html|breo/[a-z0-9_]+\.html|history/[a-z0-9_]+\.html|history/[a-z0-9_]+/[a-z0-9_]+/(skyknight|soviet|allies|axis|constr|locwar)\.html)$'
+    doc:
+      - '^http://www\.airwar\.ru/(enc/(?!weapon/)[a-z0-9_%-]+/[A-Za-z0-9_.%-]+\.html|weapon/[a-z0-9_]+/[A-Za-z0-9_.%-]+\.html|history/(aces|locwar|av1ww|av2ww|constr|af|invest|amuseum)/[A-Za-z0-9_.%/-]+\.html)$'
+    exclude:
+      - '^http://www\.airwar\.ru/(forum/|article/|articles2?\.html|photo/|photo\.html|other/draw|other/bibl|sm/|image/|jfiles/|publications/|search\.html|version5\.html|update\d+\.html)'
+      - '(?i)\.(jpg|jpeg|gif|png|zip|rar|pdf|doc|exe|mp3|mp4|swf)$'
+    links_from:
+      hub: "*"
+    max_depth: 3

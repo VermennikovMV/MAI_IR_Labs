@@ -1,0 +1,45 @@
+# Каждый блок «пример» — один запуск program.py. Первое поле отделено табуляцией.
+# «вход» — одна JSON-строка. Несколько таких строк образуют корпус. Без них корпус пуст.
+# «код», «вывод» и «ошибка» — ожидаемый результат. У ошибки сравниваем указанный фрагмент.
+
+пример	Тексты Википедии, Airwar и NASA и статистика трёх документов
+режим	тексты
+код	0
+вход	{"source":"wikipedia","html":"<body><nav>Меню</nav><div id='mw-content-text'><p>Полёт начался.</p><sup class='reference'>[1]</sup></div></body>"}
+вход	{"source":"airwar","html":"<html><table><tr><td>Меню</td><td>ИЛ-2 поднялся в небо.</td></tr></table></html>"}
+вход	{"source":"nasa_ntrs","text":"Flight-control test 2026.","raw_bytes":32,"id":3,"title":"  Flight   Control  ","url":"https://example.test/flight"}
+вывод	1	wikipedia	Полёт начался.
+вывод	2	airwar	ИЛ-2 поднялся в небо.
+вывод	3	nasa_ntrs	Flight-control test 2026.
+вывод	источник	документов	сырых_байт	байт_текста	слов	средний_вход_Б	средний_текст_Б
+вывод	airwar	1	99	36	4	99.00	36.00
+вывод	nasa_ntrs	1	32	25	2	32.00	25.00
+вывод	wikipedia	1	129	26	2	129.00	26.00
+вывод	ИТОГО	3	260	87	8	86.67	29.00
+
+пример	Пустой корпус
+режим	статистика
+код	0
+вывод	источник	документов	сырых_байт	байт_текста	слов	средний_вход_Б	средний_текст_Б
+вывод	ИТОГО	0	0	0	0	0.00	0.00
+
+пример	Оборванная JSON-запись
+режим	статистика
+код	1
+вход	{"source":"wikipedia","text":
+ошибка	строка 1
+
+пример	Одна статья NASA для индекса
+режим	подготовка
+код	0
+вход	{"source":"nasa_ntrs","text":"Flight-control test 2026.","raw_bytes":32,"id":1,"title":"  Flight   Control  ","url":"https://example.test/flight"}
+вывод	Документов 1; corpus.pack 37 байт; manifest.tsv 53 байт
+манифест	1	@pack:8	Flight Control	https://example.test/flight
+сигнатура пакета	IRTEXT1
+текст в пакете	Flight-control test 2026.
+
+пример	Нарушена нумерация документов архива
+режим	подготовка
+код	1
+вход	{"source":"nasa_ntrs","text":"Flight-control test 2026.","raw_bytes":32,"id":3,"title":"  Flight   Control  ","url":"https://example.test/flight"}
+ошибка	Документ 1: нарушена последовательность ID

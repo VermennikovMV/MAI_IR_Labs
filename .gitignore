@@ -1,0 +1,16 @@
+/.venv/
+/bin/
+__pycache__/
+*.pyc
+*.exe
+*.o
+*.gcda
+*.gcno
+*.gcov.json.gz
+/LR1/Корпус/
+/LR2/mongodb/
+/LR7/Булевы индексы/
+/LR7/Полные индексы/
+/LR7/*индекс.txt
+/LR11/До и после сжатия/
+/LR13/Веса/

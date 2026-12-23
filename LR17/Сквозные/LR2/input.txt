@@ -1,0 +1,64 @@
+# Это маленький сайт для испытания робота. Весь прогон работает в одной временной MongoDB.
+# В каждой строке поля разделены табуляцией. файл = имя и содержимое. Каждый «пример» — очередной шаг истории.
+# обход запускает program.py; переобход сначала переносит дату проверки в прошлое; панель вызывает --queue.
+# «вывод», «панель» и «в базе» задают фрагменты, которые должны встретиться. Дата статьи должна быть между 1 и текущим временем.
+# Строки «источник» образуют настройки источника: имя, стартовый путь, правила адресов и глубина каталогов.
+# hub — каталог, doc — статья. links_from задаёт, где искать ссылки. * означает все ссылки каталога.
+источник	name: local
+источник	seeds: [/catalog.html]
+источник	hub: [/catalog]
+источник	doc: ['\.html$']
+источник	max_depth: 0
+источник	links_from: {hub: '*'}
+# Настройки обхода в секундах. Срок повторного запроса к странице составляет сутки.
+обход	recrawl_after: 86400
+обход	delay: 0.4
+обход	timeout: 5
+обход	user_agent: IR-test
+
+файл	catalog.html	<body><a href="/wing.html#one">Крыло</a> <a href="/wing.html#two">Крыло, повтор</a> <a href="/closed.html">Запрещено</a> <a href="/catalog-next.html">Следующий каталог</a> <a href="https://outside.example.test/other.html">Внешний сайт</a></body>
+файл	wing.html	<html><body>Wing version one.</body></html>
+файл	robots.txt	User-agent: *\nDisallow: /closed.html\n
+
+пример	прервать	Робот прерван после того, как взял каталог в работу
+вывод	after kill: /catalog.html work
+
+пример	обход	После перезапуска робот завершает обход и сохраняет одну статью
+в базе	QUEUE /catalog.html 0 hub done
+в базе	QUEUE /closed.html 1 doc robots
+в базе	QUEUE /wing.html 1 doc done
+нет в базе	/catalog-next.html
+нет в базе	/other.html
+в базе	<html><body>Wing version one.</body></html>
+источник статьи	local
+дата статьи	/wing.html
+
+пример	панель	Панель показывает одну статью, три URL и их состояния
+вывод	Документов: 1; URL в очереди: 3
+панель	Очередь MongoDB
+панель	<meter
+панель	/wing.html
+панель	/closed.html
+панель	Найдено: 3
+
+пример	обход	До срока повторной проверки робот пропускает уже обработанные страницы
+вывод	на переобкачку поставлено: 0
+
+пример	переобход	После истечения срока тот же HTML даёт HTTP 304
+вывод	expired: 1
+вывод	 304 
+сравнить запись	без изменений
+
+пример	переобход	Новый текст сайта попадает в базу
+опубликовать	wing.html	<html><body>Wing version two.</body></html>
+вывод	expired: 1
+вывод	 changed 
+в базе	<html><body>Wing version two.</body></html>
+сравнить запись	изменилась
+
+пример	переобход	Изменение только заголовка тоже обновляет статью
+опубликовать	wing.html	<html><head><title>Updated wing design</title></head><body>Wing version two.</body></html>
+вывод	expired: 1
+вывод	 changed 
+в базе	<html><head><title>Updated wing design</title></head><body>Wing version two.</body></html>
+сравнить запись	изменилась

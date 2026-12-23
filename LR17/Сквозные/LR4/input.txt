@@ -1,0 +1,30 @@
+# Столбцы разделены табуляцией.
+# WORD: ID документа, исходное слово, ответ --ru-en, ответ --plain (только русский).
+WORD	1	самолета	самолет	самолет
+WORD	1	самолетами	самолет	самолет
+WORD	1	двигателями	двигател	двигател
+WORD	2	скоростью	скорост	скорост
+WORD	2	предмет	предмет	предмет
+WORD	3	forecasts	forecast	forecasts
+WORD	3	forecasting	forecast	forecasting
+WORD	3	studied	studi	studied
+WORD	4	university	univers	university
+WORD	4	universe	univers	universe
+WORD	4	fly	fly	fly
+WORD	4	flies	fli	flies
+WORD	5	f-16	f-16	f-16
+WORD	5	а320	а320	а320
+WORD	5	737	737	737
+
+# RUN: подать сразу все WORD. После режима указано, сколько русских и английских слов изменится.
+RUN	--ru-en	4	6
+RUN	--plain	4	0
+
+# ERROR: ожидаемый код, фрагмент сообщения, затем ошибочная строка целиком.
+# По порядку: без ID; пустой ID; нулевой; буква; слишком большой ID; лишнее поле.
+ERROR	2	expected docid TAB token	самолета
+ERROR	2	expected docid TAB token		самолета
+ERROR	2	expected docid TAB token	0	самолета
+ERROR	2	expected docid TAB token	x	самолета
+ERROR	2	expected docid TAB token	4294967296	самолета
+ERROR	2	expected docid TAB token	1	самолета	extra

@@ -1,0 +1,53 @@
+# Прямой и обратный индексы, повтор терма и документ без токенов
+[manifest]
+1	first.txt	Спутник	arg:1
+2	second.txt	Радар	arg:2
+3	third.txt	Пустой документ	arg:3
+[tokens]
+1	orbit
+1	спутник
+1	orbit
+2	radar
+2	orbit
+[postings]
+orbit	1 2
+radar	2
+спутник	1
+
+# Пустой корпус
+[manifest]
+[tokens]
+[postings]
+
+# Непоследовательные номера документов в манифесте
+[manifest]
+2	first.txt	Спутник	arg:1
+[tokens]
+[error]
+manifest requires contiguous id, path, title, url
+
+# Номер документа отсутствует в манифесте
+[manifest]
+1	first.txt	Спутник	arg:1
+[tokens]
+2	orbit
+[error]
+token docids must be ordered and in manifest
+
+# Поток токенов нарушает порядок документов
+[manifest]
+1	first.txt	Спутник	arg:1
+2	second.txt	Радар	arg:2
+[tokens]
+2	radar
+1	orbit
+[error]
+token docids must be ordered and in manifest
+
+# Пустой терм в строке токенов
+[manifest]
+1	first.txt	Спутник	arg:1
+[tokens]
+1	
+[error]
+invalid token record

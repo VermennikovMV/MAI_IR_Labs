@@ -1,0 +1,34 @@
+# documents: количество копий, заголовок, исходные токены, ожидаемые основы (через пробел)
+[documents]
+1	<Radar & Lidar>	aircraft radar engine page	aircraft radar engin page
+1	Lunar Station	orbit radar engines page	orbit radar engin page
+1	Aircraft Maintenance	aircraft engines page	aircraft engin page
+1	Спутник	спутник орбита page	спутник орбит page
+52	Ocean survey	ocean page	ocean page
+
+# queries: режим, строка запроса, ожидаемые docID или ERROR и сообщение
+[queries]
+raw	aircraft && radar	1
+raw	radar   engine	1
+raw	aircraft || radar && orbit	1 2 3
+raw	(aircraft || radar) && orbit	2
+raw	engines !radar	3
+raw	!!orbit	2
+raw	СпУтНиК	4
+raw	missingterm	-
+raw	aircraft && missingterm	-
+raw	aircraft || missingterm	1 3
+raw		ERROR Empty query
+raw	aircraft | orbit	ERROR Use && or ||
+raw	(radar	ERROR Missing closing parenthesis
+raw	engine	1
+stem	engine	1 2 3
+stem	орбиты	4
+
+# web: запрос, смещение, число строк выдачи и обязательный фрагмент HTML
+[web]
+	0	0	name="q"
+page	0	50	Следующие 50
+page	50	6	Предыдущие 50
+radar	0	2	&lt;Radar &amp; Lidar&gt;
+missingterm	0	0	Найдено документов: 0
